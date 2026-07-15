@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset
+data/
+
+# Training outputs
+runs/
+outputs/
+notebooks/runs/
+
+# Generated result images
+results/*.jpg
+results/*.jpeg
+results/*.png
+
+# Temporary files
+*.tmp
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
