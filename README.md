@@ -166,6 +166,43 @@ Validation performance of the trained model:
 The best validation performance was observed at epoch 40.
 
 ---
+## Edge AI Model Optimization and Benchmarking
+
+The trained YOLOv8 model was exported from PyTorch to ONNX for portable inference.
+
+Dynamic INT8 weight quantization was then applied using ONNX Runtime.
+
+### Model Size Optimization
+
+| Model | Model Size |
+|---|---:|
+| PyTorch | 5.96 MB |
+| ONNX FP32 | 11.70 MB |
+| ONNX INT8 | 3.20 MB |
+
+INT8 quantization reduced the ONNX model size from **11.70 MB to 3.20 MB**, achieving a **72.64% reduction in model size**.
+
+### CPU Inference Benchmark
+
+Inference was benchmarked at 640 × 640 input resolution using five warm-up iterations followed by 50 measured inference runs.
+
+| Runtime | Average Latency | FPS |
+|---|---:|---:|
+| PyTorch CPU | 72.97 ms | 13.70 |
+| ONNX FP32 | 81.73 ms | 12.23 |
+| ONNX INT8 | 267.05 ms | 3.74 |
+
+### Benchmark Analysis
+
+PyTorch achieved the best CPU inference performance in the tested development environment.
+
+ONNX FP32 improved deployment portability but did not outperform the native PyTorch runtime.
+
+Dynamic INT8 quantization achieved a significant reduction in model size. However, the quantized model showed increased inference latency on the tested Intel CPU and ONNX Runtime configuration.
+
+These results demonstrate that model quantization introduces a hardware-dependent trade-off between model size and runtime performance. A smaller model does not automatically guarantee faster inference.
+
+Deployment optimization should therefore be benchmarked directly on the target edge hardware.
 
 ## Project Structure
 

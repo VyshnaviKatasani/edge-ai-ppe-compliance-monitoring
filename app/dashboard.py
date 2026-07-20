@@ -108,45 +108,124 @@ if uploaded_file is not None:
                 str(output_path),
                 width="stretch"
             )
+            
+            # ==========================================================
+            # COMPLIANCE DASHBOARD
+            # ==========================================================
 
+            workers = result["workers"]
 
-        st.subheader("Worker PPE Analysis")
+            total_workers = len(workers)
+            compliant = sum(
+                1 for w in workers
+                if w["status"] == "COMPLIANT"
+            )
+            review = total_workers - compliant
 
-
-        for worker in result["workers"]:
-
-            st.markdown(
-                f"### Worker {worker['worker_id']}"
+            compliance_rate = (
+                (compliant / total_workers) * 100
+                if total_workers > 0 else 0
             )
 
-            st.write(
-                "Present PPE:",
-                worker["present_ppe"]
-            )
+            st.header("Compliance Dashboard")
 
-            st.write(
-                "Uncertain PPE:",
-                worker["uncertain_ppe"]
-            )
+            c1, c2, c3, c4 = st.columns(4)
 
-            st.write(
-                "Missing PPE:",
-                worker["missing_ppe"]
+            c1.metric("Workers", total_workers)
+            c2.metric("Compliant", compliant)
+            c3.metric("Review Required", review)
+            c4.metric(
+                "Compliance Rate",
+                f"{compliance_rate:.1f}%"
             )
 
 
-            if worker["status"] == "COMPLIANT":
+            # ==========================================================
+            # MISSING PPE SUMMARY
+            # ==========================================================
 
-                st.success("COMPLIANT")
+            missing_counts = {
+                "helmet": 0,
+                "vest": 0,
+                "gloves": 0,
+                "boots": 0,
+            }
 
-            else:
+            for worker in workers:
 
-                st.warning("REVIEW REQUIRED")
+                for item in worker["missing_ppe"]:
+
+                    if item in missing_counts:
+                        missing_counts[item] += 1
+
+            st.subheader("Missing PPE Summary")
+
+            col1, col2, col3, col4 = st.columns(4)
+
+            col1.metric("Helmet", missing_counts["helmet"])
+            col2.metric("Vest", missing_counts["vest"])
+            col3.metric("Gloves", missing_counts["gloves"])
+            col4.metric("Boots", missing_counts["boots"])
 
 
-            st.write(
-                "PPE Confidence:",
-                worker["ppe_confidence"]
+            # ==========================================================
+            # WORKER COMPLIANCE TABLE
+            # ==========================================================
+
+            import pandas as pd
+
+            table = []
+
+            for worker in workers:
+
+                table.append({
+
+                    "Worker": worker["worker_id"],
+
+                    "Helmet":
+                        "✅"
+                        if "helmet" in worker["present_ppe"]
+                        else "❌",
+
+                    "Vest":
+                        "✅"
+                        if "vest" in worker["present_ppe"]
+                        else "❌",
+
+                    "Gloves":
+                        "✅"
+                        if "gloves" in worker["present_ppe"]
+                        else "❌",
+
+                    "Boots":
+                        "✅"
+                        if "boots" in worker["present_ppe"]
+                        else "❌",
+
+                    "Status": worker["status"]
+
+                })
+
+            df = pd.DataFrame(table)
+
+            st.subheader("Worker Compliance Report")
+
+            st.dataframe(
+                df,
+                use_container_width=True,
+                hide_index=True
             )
 
-            st.divider()
+
+            # ==========================================================
+            # DOWNLOAD CSV REPORT
+            # ==========================================================
+
+            csv = df.to_csv(index=False)
+
+            st.download_button(
+                label="Download Compliance Report",
+                data=csv,
+                file_name="ppe_compliance_report.csv",
+                mime="text/csv"
+            )

@@ -214,6 +214,7 @@ def analyze_ppe(image_path, model, conf=0.15):
         "image": str(image_path),
         "workers_detected": len(humans),
         "workers": workers,
+        "detections": ppe_items,
     }
 
 
@@ -236,6 +237,42 @@ def create_annotated_image(
     if image is None:
         raise ValueError(
             f"Could not read image: {image_path}"
+        )
+
+    for item in analysis_result["detections"]:
+
+        x1, y1, x2, y2 = map(int, item["bbox"])
+
+        color = (255, 0, 0)
+
+        if item["class"] == "helmet":
+            color = (0, 255, 255)
+
+        elif item["class"] == "vest":
+            color = (0, 255, 0)
+
+        elif item["class"] == "boots":
+            color = (255, 0, 255)
+
+        elif item["class"] == "gloves":
+            color = (255, 255, 0)
+
+        cv2.rectangle(
+            image,
+            (x1, y1),
+            (x2, y2),
+            color,
+            2
+        )
+
+        cv2.putText(
+            image,
+            item["class"],
+            (x1, y1 - 5),
+           cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+          color,
+            2
         )
 
     for worker in analysis_result["workers"]:
@@ -269,8 +306,7 @@ def create_annotated_image(
         # ----------------------------------------------------
 
         label = (
-            f"Worker {worker['worker_id']} "
-            f"- {status}"
+            f"Person {worker['worker_id']} | {status}"
         )
 
         cv2.putText(
@@ -362,3 +398,4 @@ def create_annotated_image(
         )
 
     return result_path
+
